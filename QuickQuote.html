@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="QuickQuote"/>
+<meta name="theme-color" content="#e8a020"/>
+<title>QuickQuote Pro</title>
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800;900&family=Barlow+Condensed:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0a0c0f;
+  --s1:#111318;
+  --s2:#181b22;
+  --s3:#1f222c;
+  --border:#252830;
+  --border2:#2e3140;
+  --acc:#e8a020;
+  --acc2:#f0c060;
+  --red:#e05050;
+  --green:#30c080;
+  --blue:#4090e8;
+  --purple:#9060e0;
+  --text:#eef0f5;
+  --muted:#5a5f70;
+  --muted2:#3a3f50;
+  --r:12px;
+  --font:'Barlow',sans-serif;
+  --cond:'Barlow Condensed',sans-serif;
+  --mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--font);overflow:hidden;font-size:15px}
+
+/* ── LAYOUT ── */
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;position:relative}
+#topbar{background:var(--s1);border-bottom:1px solid var(--border);padding:10px 14px 10px;display:flex;align-items:center;gap:10px;flex-shrink:0;padding-top:max(10px, env(safe-area-inset-top))}
+#content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+#bottomnav{position:fixed;bottom:0;left:0;right:0;background:var(--s1);border-top:1px solid var(--border);display:flex;z-index:50;padding-bottom:env(safe-area-inset-bottom)}
+.nav-btn{flex:1;padding:9px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;border:none;background:none;color:var(--muted);font-family:var(--cond);font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;transition:color .15s;position:relative}
+.nav-btn.active{color:var(--acc)}
+.nav-btn.active::after{content:'';position:absolute;top:0;left:20%;right:20%;height:2px;background:var(--acc);border-radius:0 0 2px 2px}
+.nav-btn svg{width:20px;height:20px;stroke-width:2}
+
+/* ── TOPBAR ── */
+.tb-logo{font-family:var(--cond);font-size:20px;font-weight:800;color:var(--acc);letter-spacing:1px;line-height:1}
+.tb-sub{font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:1px}
+.tb-right{margin-left:auto;display:flex;gap:6px}
+
+/* ── VIEWS ── */
+.view{display:none;padding:12px}
+.view.active{display:block}
+
+/* ── BUTTONS ── */
+.btn{padding:9px 14px;border-radius:9px;border:none;font-family:var(--cond);font-size:13px;font-weight:700;letter-spacing:.4px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all .12s;text-transform:uppercase}
+.btn:active{transform:scale(0.96);opacity:.9}
+.btn-acc{background:var(--acc);color:#000}
+.btn-outline{background:transparent;border:1px solid var(--border2);color:var(--text)}
+.btn-green{background:var(--green);color:#000}
+.btn-red{background:#2a1010;border:1px solid var(--red);color:var(--red)}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-ghost{background:transparent;color:var(--muted);padding:6px 8px}
+.btn-sm{padding:6px 10px;font-size:11px;border-radius:7px}
+.btn-xs{padding:4px 8px;font-size:10px;border-radius:6px}
+.btn-block{width:100%;justify-content:center}
+
+/* ── INPUTS ── */
+input,select,textarea{background:var(--s3);border:1px solid var(--border);border-radius:8px;padding:9px 11px;color:var(--text);font-family:var(--font);font-size:14px;width:100%;outline:none;-webkit-appearance:none;appearance:none}
+input:focus,select:focus,textarea:focus{border-color:var(--acc)}
+input::placeholder,textarea::placeholder{color:var(--muted)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M5 7L1 3h8z' fill='%235a5f70'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+textarea{resize:none;font-size:13px}
+label{font-family:var(--cond);font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px}
+
+/* ── CARD ── */
+.card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:10px}
+.card-hd{font-family:var(--cond);font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+
+/* ── INSTALL BANNER ── */
+#install-banner{background:linear-gradient(135deg,#1a1500,#1a1800);border:1px solid var(--acc);border-radius:var(--r);padding:11px 13px;margin:12px 12px 0;display:none;align-items:center;gap:10px}
+#install-banner.show{display:flex}
+#install-banner p{font-size:12px;color:var(--text);flex:1;line-height:1.45}
+#install-banner b{color:var(--acc)}
+
+/* ── CATEGORY GRID ── */
+.cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cat-btn{background:var(--s2);border:2px solid var(--border);border-radius:11px;padding:13px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;transition:all .12s;position:relative;overflow:hidden}
+.cat-btn::before{content:'';position:absolute;inset:0;background:var(--acc);opacity:0;transition:opacity .12s}
+.cat-btn.active{border-color:var(--acc);background:#201800}
+.cat-btn.active::before{opacity:0}
+.cat-btn:active{transform:scale(.97)}
+.cat-btn .ci{font-size:26px;position:relative}
+.cat-btn .cl{font-family:var(--cond);font-size:12px;font-weight:800;color:var(--text);text-align:center;line-height:1.2;position:relative;text-transform:uppercase;letter-spacing:.3px}
+.cat-btn .cc{font-family:var(--mono);font-size:9px;color:var(--muted);position:relative}
+
+/* ── PRESET LIST ── */
+.preset-scroll{max-height:280px;overflow-y:auto;margin-bottom:10px}
+.preset-item{background:var(--s3);border:1px solid var(--border);border-radius:9px;padding:10px 12px;display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:5px;transition:all .12s}
+.preset-item:active{background:var(--s2);transform:scale(.99)}
+.pi-info{flex:1;min-width:0}
+.pi-name{font-size:13px;font-weight:600;line-height:1.3;margin-bottom:1px}
+.pi-unit{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.pi-price{font-family:var(--mono);font-size:12px;color:var(--acc);white-space:nowrap;margin-right:6px}
+.pi-add-btn{width:30px;height:30px;background:var(--acc);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px;color:#000;font-weight:900;line-height:1}
+
+/* ── CUSTOM FORM ── */
+.custom-form{background:var(--s2);border:1px dashed var(--border2);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px}
+
+/* ── QUOTE ITEM CARD ── */
+.qi{background:var(--s2);border:1px solid var(--border);border-radius:11px;padding:12px;margin-bottom:8px}
+.qi.has-remark{border-left:3px solid var(--blue)}
+.qi-top{display:flex;align-items:flex-start;gap:8px;margin-bottom:10px}
+.qi-badge{font-family:var(--cond);font-size:9px;font-weight:800;padding:2px 7px;border-radius:20px;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;flex-shrink:0;margin-top:2px}
+.badge-hacking{background:#3a1a00;color:#f09040}
+.badge-carpentry{background:#0a2a1a;color:#40d090}
+.badge-masonry{background:#1a1a3a;color:#6080f0}
+.badge-plumbing{background:#001a2a;color:#40b0f0}
+.badge-electrical{background:#2a2a00;color:#f0e040}
+.badge-other{background:#2a002a;color:#d060d0}
+.qi-desc-text{font-size:13px;font-weight:600;flex:1;line-height:1.4;word-break:break-word}
+.qi-del{background:none;border:none;color:var(--muted);cursor:pointer;padding:2px;flex-shrink:0;font-size:18px;line-height:1}
+.qi-del:active{color:var(--red)}
+.qi-fields{display:grid;grid-template-columns:60px 80px 90px 1fr;gap:6px;margin-bottom:8px}
+.qi-field{}
+.qi-field input,.qi-field select{font-family:var(--mono);font-size:12px;padding:7px 8px;text-align:center}
+.qi-desc-edit{width:100%;margin-bottom:8px}
+.qi-desc-edit textarea{height:52px;font-size:13px}
+.qi-subtotal{font-family:var(--mono);font-size:15px;font-weight:700;color:var(--acc);text-align:right;margin-bottom:6px}
+.qi-remark-row{display:flex;gap:6px;align-items:flex-start}
+.qi-remark-row textarea{height:40px;font-size:12px;color:var(--muted)}
+.qi-remark-row textarea:focus{color:var(--text)}
+.qi-photos-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.qi-photo-thumb{width:56px;height:56px;border-radius:7px;object-fit:cover;border:1px solid var(--border);cursor:pointer;flex-shrink:0}
+.qi-photo-add{width:56px;height:56px;border-radius:7px;border:1px dashed var(--border2);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);background:var(--s3);font-size:20px;flex-shrink:0}
+.qi-expand-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-family:var(--cond);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;display:flex;align-items:center;gap:4px;padding:0;margin-top:4px}
+
+/* ── TOTALS ── */
+.tot-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)}
+.tot-row:last-child{border:none;padding-top:12px}
+.tot-label{font-family:var(--cond);font-size:13px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+.tot-val{font-family:var(--mono);font-size:14px;font-weight:700}
+.tot-row.grand .tot-label{font-size:17px;color:var(--text);font-weight:800}
+.tot-row.grand .tot-val{font-size:24px;color:var(--acc)}
+
+/* ── SAVED QUOTES ── */
+.sq{background:var(--s1);border:1px solid var(--border);border-radius:11px;padding:13px;margin-bottom:9px}
+.sq-hd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:5px}
+.sq-name{font-size:15px;font-weight:700}
+.sq-date{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.sq-meta{font-family:var(--cond);font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.3px;margin-bottom:8px}
+.sq-total{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--acc)}
+.sq-actions{display:flex;gap:6px;flex-wrap:wrap}
+
+/* ── COPY OUTPUT ── */
+#copy-box{background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:13px;font-family:var(--mono);font-size:11px;line-height:1.75;white-space:pre-wrap;word-break:break-word;color:var(--text);max-height:320px;overflow-y:auto;margin:10px 0}
+
+/* ── PHOTO MODAL ── */
+#photo-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:200;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+#photo-modal.show{display:flex}
+#photo-modal img{max-width:94vw;max-height:78vh;border-radius:10px;object-fit:contain}
+#photo-modal-close{background:var(--acc);border:none;border-radius:50%;width:42px;height:42px;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#000;font-weight:900}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--green);color:#000;padding:9px 20px;border-radius:30px;font-family:var(--cond);font-size:13px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;opacity:0;transition:all .25s;pointer-events:none;z-index:300;white-space:nowrap}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── SECTION TITLE ── */
+.sec-title{font-family:var(--cond);font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin:14px 0 7px;padding-left:1px}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:36px 20px;color:var(--muted)}
+.empty .ei{font-size:44px;margin-bottom:10px}
+.empty p{font-size:13px;line-height:1.6}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* ── DIVIDER ── */
+.divider{height:1px;background:var(--border);margin:10px 0}
+
+/* summary cat badges */
+.sum-cat{display:inline-flex;align-items:center;gap:4px;font-family:var(--cond);font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:.3px;margin:2px}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- TOPBAR -->
+  <div id="topbar">
+    <div>
+      <div class="tb-logo">⚡ QuickQuote</div>
+      <div class="tb-sub" id="tb-ref">New Quote</div>
+    </div>
+    <div class="tb-right">
+      <button class="btn btn-outline btn-sm" onclick="saveQuote()">💾 Save</button>
+      <button class="btn btn-acc btn-sm" onclick="showView('export')">📋 Export</button>
+    </div>
+  </div>
+
+  <!-- INSTALL BANNER -->
+  <div id="install-banner">
+    <span style="font-size:22px">📱</span>
+    <p id="install-msg">Tap <b>Share → Add to Home Screen</b> (iOS) or <b>Install App</b> (Android) to use offline like a native app!</p>
+    <button class="btn btn-acc btn-sm" id="install-btn" style="display:none" onclick="triggerInstall()">Install</button>
+  </div>
+
+  <!-- CONTENT -->
+  <div id="content">
+
+    <!-- ═══ BUILD VIEW ═══ -->
+    <div class="view active" id="view-build">
+      <!-- Quote Meta -->
+      <div class="card">
+        <div class="card-hd">Quote Details</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <input id="f-client" type="text" placeholder="Client / Owner Name" autocomplete="off"/>
+          <input id="f-site" type="text" placeholder="Site Address" autocomplete="off"/>
+          <div class="row">
+            <input id="f-ref" type="text" placeholder="Ref No." autocomplete="off"/>
+            <input id="f-date" type="date" style="max-width:150px"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category -->
+      <div class="card">
+        <div class="card-hd">Category</div>
+        <div class="cat-grid" id="cat-grid">
+          <div class="cat-btn" onclick="selectCat('hacking')" id="cat-hacking"><span class="ci">🔨</span><span class="cl">Hacking</span><span class="cc" id="cc-hacking">0 items</span></div>
+          <div class="cat-btn" onclick="selectCat('carpentry')" id="cat-carpentry"><span class="ci">🪵</span><span class="cl">Carpentry</span><span class="cc" id="cc-carpentry">0 items</span></div>
+          <div class="cat-btn" onclick="selectCat('masonry')" id="cat-masonry"><span class="ci">🧱</span><span class="cl">Masonry</span><span class="cc" id="cc-masonry">0 items</span></div>
+          <div class="cat-btn" onclick="selectCat('plumbing')" id="cat-plumbing"><span class="ci">🔧</span><span class="cl">Plumbing</span><span class="cc" id="cc-plumbing">0 items</span></div>
+          <div class="cat-btn" onclick="selectCat('electrical')" id="cat-electrical"><span class="ci">⚡</span><span class="cl">Electrical</span><span class="cc" id="cc-electrical">0 items</span></div>
+          <div class="cat-btn" onclick="selectCat('other')" id="cat-other"><span class="ci">🛠️</span><span class="cl">Other</span><span class="cc" id="cc-other">0 items</span></div>
+        </div>
+      </div>
+
+      <!-- Presets -->
+      <div class="card" id="preset-card" style="display:none">
+        <div class="card-hd" id="preset-hd">Select Item</div>
+        <div class="preset-scroll" id="preset-list"></div>
+        <div class="divider"></div>
+        <div class="sec-title">✏️ Custom Item</div>
+        <div class="custom-form">
+          <textarea id="cf-desc" placeholder="Describe the work..." rows="2" style="height:52px"></textarea>
+          <div style="display:grid;grid-template-columns:60px 90px 1fr;gap:7px">
+            <div><label>Qty</label><input id="cf-qty" type="number" value="1" min="0" step="any" style="text-align:center;font-family:var(--mono)"/></div>
+            <div><label>Unit</label>
+              <select id="cf-unit">
+                <option value="NOS">NOS</option>
+                <option value="JOB">JOB</option>
+                <option value="FT">FT</option>
+                <option value="m²">m²</option>
+                <option value="Sqft">Sqft</option>
+                <option value="m">m</option>
+                <option value="m³">m³</option>
+                <option value="set">Set</option>
+                <option value="lot">Lot</option>
+                <option value="day">Day</option>
+                <option value="hr">Hr</option>
+                <option value="kg">Kg</option>
+                <option value="L">Litre</option>
+                <option value="Step">Step</option>
+              </select>
+            </div>
+            <div><label>Unit Price ($)</label><input id="cf-price" type="number" placeholder="0.00" min="0" step="0.01" style="font-family:var(--mono)"/></div>
+          </div>
+          <div><label>Remark (optional)</label><input id="cf-remark" type="text" placeholder="Notes..." autocomplete="off"/></div>
+          <button class="btn btn-acc btn-block" onclick="addCustomItem()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" style="width:14px;height:14px"><path d="M12 5v14M5 12h14"/></svg>
+            Add to Quote
+          </button>
+        </div>
+      </div>
+
+      <!-- Current Items -->
+      <div id="items-section" style="display:none">
+        <div class="sec-title" id="items-count-label">Quote Items</div>
+        <div id="qi-list"></div>
+        <!-- Overall Remark -->
+        <div class="card">
+          <div class="card-hd">Overall Remarks / Conditions</div>
+          <textarea id="f-remark" placeholder="Exclusions, conditions, payment terms, validity..." style="height:72px"></textarea>
+        </div>
+        <!-- Running Total -->
+        <div class="card" id="running-total">
+          <div class="card-hd">Summary</div>
+          <div id="cat-summary"></div>
+          <div class="divider"></div>
+          <div class="tot-row grand">
+            <span class="tot-label">Total</span>
+            <span class="tot-val" id="grand-total-build">$0.00</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ EXPORT VIEW ═══ -->
+    <div class="view" id="view-export">
+      <div class="card">
+        <div class="card-hd">Copy to Clipboard</div>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.5">Copy this text and paste into your computer quotation.</p>
+        <button class="btn btn-acc btn-block" onclick="copyQuote()" style="margin-bottom:4px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+          Copy Quote Text
+        </button>
+        <div id="copy-box">Generate preview below ↓</div>
+      </div>
+      <div class="card">
+        <div class="card-hd">Photos Attached</div>
+        <div id="export-photos" style="display:flex;flex-wrap:wrap;gap:8px">
+          <p style="font-size:12px;color:var(--muted)">No photos added yet.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SAVED VIEW ═══ -->
+    <div class="view" id="view-saved">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div style="font-family:var(--cond);font-size:16px;font-weight:800;text-transform:uppercase;letter-spacing:.5px">Saved Quotes</div>
+        <button class="btn btn-acc btn-sm" onclick="newQuote()">+ New</button>
+      </div>
+      <div id="saved-list"></div>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div id="bottomnav">
+    <button class="nav-btn active" id="nav-build" onclick="showView('build')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      Build
+    </button>
+    <button class="nav-btn" id="nav-export" onclick="showView('export')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+      Export
+    </button>
+    <button class="nav-btn" id="nav-saved" onclick="showView('saved')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      Saved
+    </button>
+  </div>
+</div>
+
+<!-- PHOTO MODAL -->
+<div id="photo-modal">
+  <img id="photo-modal-img" src="" alt="Site photo"/>
+  <button id="photo-modal-close" onclick="closePhotoModal()">✕</button>
+</div>
+
+<!-- HIDDEN FILE INPUT -->
+<input type="file" id="file-input" accept="image/*" capture="environment" style="display:none" onchange="handlePhotoCapture(event)"/>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ─────────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────────
+const PRESETS = {
+  hacking: [
+    {name:"Hacking works", desc:"Supply labour, tools and material to hack and dispose", qty:1, unit:"JOB", price:null},
+    {name:"Make good after hacking", desc:"Make good after hacking works", qty:1, unit:"JOB", price:null},
+    {name:"HDB Permit", desc:"Application of HDB permit", qty:1, unit:"JOB", price:350},
+    {name:"PE Endorsement", desc:"PE Endorsement", qty:1, unit:"JOB", price:null},
+  ],
+  carpentry: [
+    {name:"Top Cabinet", desc:"Design, fabricate and install top cabinet, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"FT", price:150},
+    {name:"Bottom Cabinet", desc:"Design, fabricate and install bottom cabinet, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"FT", price:150},
+    {name:"Table Top - Quartz (600mm)", desc:"Supply and install table top Quartz single profile 20mm thk", qty:1, unit:"FT", price:120},
+    {name:"Table Top - Sintered Stone (600mm)", desc:"Supply and install table top Sintered Stone", qty:1, unit:"FT", price:180},
+    {name:"Table Top - Solid Surface (600mm)", desc:"Supply and install solid surface table top", qty:1, unit:"FT", price:120},
+    {name:"Tall Unit (8ft)", desc:"Design, fabricate and install tall unit, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"FT", price:350},
+    {name:"Tall Unit (over 8ft)", desc:"Design, fabricate and install tall unit over 8ft, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"FT", price:420},
+    {name:"Fridge Top Cabinet", desc:"Design, fabricate and install fridge top cabinet, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"FT", price:250},
+    {name:"Kitchen Island (600mm)", desc:"Design, fabricate and install kitchen island 600mm width, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"FT", price:300},
+    {name:"Kitchen Island (900mm)", desc:"Design, fabricate and install kitchen island 900mm width, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"FT", price:400},
+    {name:"Bar Counter", desc:"Design, fabricate and install bar counter cabinet, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"FT", price:350},
+    {name:"Top Vanity Cabinet", desc:"Design, fabricate and install top vanity cabinet, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"FT", price:150},
+    {name:"Bottom Vanity Cabinet", desc:"Design, fabricate and install bottom vanity cabinet, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"FT", price:150},
+    {name:"Top Vanity Cabinet (Marine ply)", desc:"Design, fabricate and install top vanity cabinet c/w marine plywood, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"FT", price:170},
+    {name:"Bottom Vanity Cabinet (Marine ply)", desc:"Design, fabricate and install bottom vanity cabinet c/w marine plywood, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"FT", price:170},
+    {name:"Top Vanity Cabinet c/w Mirror", desc:"Design, fabricate and install top vanity cabinet c/w mirror, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"FT", price:270},
+    {name:"Half Height Shoe Cabinet (4ft)", desc:"Design, fabricate and install half height shoe cabinet, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"FT", price:200},
+    {name:"Full Height Shoe Cabinet (8ft)", desc:"Design, fabricate and install full height shoe cabinet, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"FT", price:300},
+    {name:"Full Height Shoe Cabinet (over 8ft)", desc:"Design, fabricate and install full height shoe cabinet over 8ft, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"FT", price:350},
+    {name:"Shoe Cabinet with Settee (no cushion)", desc:"Design, fabricate and install shoe cabinet with settee, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"FT", price:350},
+    {name:"Shoe Cabinet with Settee (with cushion)", desc:"Design, fabricate and install shoe cabinet with settee c/w cushion, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"FT", price:400},
+    {name:"TV Console", desc:"Design, fabricate and install TV console, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"FT", price:200},
+    {name:"TV Console with Feature Wall", desc:"Design, fabricate and install TV console c/w feature wall, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"FT", price:350},
+    {name:"Full Height Feature Wall", desc:"Design, fabricate and install feature wall", qty:1, unit:"FT", price:200},
+    {name:"Feature Wall with Laminate Finish", desc:"Design, fabricate and install feature wall, solid-ply high grade laminates", qty:1, unit:"FT", price:300},
+    {name:"Fluted Panel Full Height (no ply backing)", desc:"Design, fabricate and install feature wall c/w fluted panels, solid-ply high grade laminates", qty:1, unit:"FT", price:200},
+    {name:"Fluted Panel Full Height (with ply backing)", desc:"Design, fabricate and install feature wall c/w fluted panels with plywood backing, solid-ply high grade laminates", qty:1, unit:"FT", price:380},
+    {name:"Display Cabinet (8ft)", desc:"Design, fabricate and install display cabinet, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"FT", price:400},
+    {name:"Display Cabinet c/w Glass Door", desc:"Design, fabricate and install display cabinet c/w glass door, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"FT", price:550},
+    {name:"Display Cabinet c/w Glass Door & Aluminium Frame", desc:"Design, fabricate and install display cabinet c/w glass door and aluminium frame, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"FT", price:750},
+    {name:"Full Height Cabinet (8ft)", desc:"Design, fabricate and install full height cabinet, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"FT", price:350},
+    {name:"Full Height Cabinet (over 8ft)", desc:"Design, fabricate and install full height cabinet over 8ft, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"FT", price:420},
+    {name:"Full Height Casement Wardrobe (8ft)", desc:"Design, fabricate and install casement wardrobe, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"FT", price:350},
+    {name:"Full Height Casement Wardrobe (over 8ft)", desc:"Design, fabricate and install casement wardrobe over 8ft, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"FT", price:420},
+    {name:"Full Height Sliding Wardrobe (8ft)", desc:"Design, fabricate and install sliding wardrobe, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"FT", price:350},
+    {name:"Full Height Sliding Wardrobe (over 8ft)", desc:"Design, fabricate and install sliding wardrobe over 8ft, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"FT", price:420},
+    {name:"King Bedframe + 2 Drawers (6ft)", desc:"Design, fabricate and install king size bedframe c/w drawers, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"NOS", price:2100},
+    {name:"Queen Bedframe + 2 Drawers (5ft)", desc:"Design, fabricate and install queen size bedframe c/w drawers, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"NOS", price:1750},
+    {name:"Single Bedframe + 2 Drawers (4ft)", desc:"Design, fabricate and install single size bedframe c/w drawers, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"NOS", price:1400},
+    {name:"King Bedframe + Drawers + Bedhead (6ft)", desc:"Design, fabricate and install king size bedframe c/w drawers and bedhead, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"NOS", price:3000},
+    {name:"Queen Bedframe + Drawers + Bedhead (5ft)", desc:"Design, fabricate and install queen size bedframe c/w drawers and bedhead, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"NOS", price:2500},
+    {name:"Single Bedframe + Drawers + Bedhead (4ft)", desc:"Design, fabricate and install single size bedframe c/w drawers and bedhead, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"NOS", price:2000},
+    {name:"Dressing Table c/w Mirror", desc:"Design, fabricate and install dressing table c/w mirror, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"FT", price:350},
+    {name:"Study Table", desc:"Design, fabricate and install study table, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"FT", price:180},
+    {name:"Bay Window Cabinet", desc:"Design, fabricate and install bay window cabinet, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"FT", price:170},
+    {name:"Sitting Bench", desc:"Design, fabricate and install sitting bench, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"FT", price:180},
+    {name:"Sitting Bench (with cushion)", desc:"Design, fabricate and install sitting bench c/w cushion, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"FT", price:230},
+    {name:"Counter Cabinet", desc:"Design, fabricate and install counter cabinet, solid-ply high grade laminates, ABS trimming and soft closing", qty:1, unit:"FT", price:400},
+    {name:"Laminated Door c/w Painted Frame", desc:"Supply and install laminated door c/w painted door frame", qty:1, unit:"NOS", price:1200},
+    {name:"Laminated Door c/w Laminated Frame", desc:"Supply and install laminated door c/w laminated door frame", qty:1, unit:"NOS", price:1500},
+    {name:"Cushion", desc:"Supply and install cushion", qty:1, unit:"Sqft", price:50},
+    {name:"Curve/Round Corner (full height)", desc:"c/w curve corner detail", qty:1, unit:"FT", price:200},
+    {name:"Additional Tic-Tac Door", desc:"Supply and install Tic-Tac door", qty:1, unit:"NOS", price:300},
+    {name:"BLUM Drawer Tracks", desc:"Supply and install BLUM drawer tracks", qty:1, unit:"NOS", price:80},
+    {name:"BLUM Hinge", desc:"Supply and install BLUM hinges", qty:1, unit:"NOS", price:10},
+    {name:"Shaker Design c/w Glass Door", desc:"Shaker design c/w glass door", qty:1, unit:"FT", price:150},
+    {name:"Shaker Design", desc:"Shaker design", qty:1, unit:"FT", price:100},
+    {name:"Full Height Box Up", desc:"Design, fabricate and install full height box up", qty:1, unit:"FT", price:350},
+    {name:"Full Height Book Shelf", desc:"Design, fabricate and install full height book shelf", qty:1, unit:"FT", price:350},
+    {name:"Half Height Book Shelf", desc:"Design, fabricate and install half height book shelf", qty:1, unit:"FT", price:250},
+  ],
+  masonry: [
+    {name:"Bathroom Wall & Floor Tiles (owner supply)", desc:"Supply labour, tools and material to lay wall and floor tiles c/w waterproofing works for bathroom (owner supply tiles)", qty:1, unit:"JOB", price:3200},
+    {name:"Bathroom Floor Tiles Overlay (owner supply)", desc:"Supply labour, tools and material to overlay floor tiles at bathroom (owner supply tiles)", qty:1, unit:"JOB", price:1200},
+    {name:"Bathroom Wall Tiles (owner supply)", desc:"Supply labour, tools and material to lay wall tiles at bathroom (owner supply tiles)", qty:1, unit:"JOB", price:2000},
+    {name:"Kitchen Wall & Floor Tiles (owner supply)", desc:"Supply labour, tools and material to lay wall and floor tiles c/w waterproofing works for kitchen (owner supply tiles)", qty:1, unit:"JOB", price:4800},
+    {name:"Kitchen Floor Tiles Overlay (owner supply)", desc:"Supply labour, tools and material to overlay floor tiles at kitchen (owner supply tiles)", qty:1, unit:"JOB", price:1800},
+    {name:"Kitchen Wall Tiles (owner supply)", desc:"Supply labour, tools and material to lay wall tiles at kitchen (owner supply tiles)", qty:1, unit:"JOB", price:3000},
+    {name:"Kitchen Wall Plaster", desc:"Supply labour, tools and material to plaster walls of existing kitchen", qty:1, unit:"JOB", price:1850},
+    {name:"Bathroom Wall Plaster", desc:"Supply labour, tools and material to plaster walls of bathroom", qty:1, unit:"JOB", price:1400},
+    {name:"Service Yard Floor Tiles (owner supply)", desc:"Supply labour, tools and material to lay floor tiles at service yard (owner supply tiles)", qty:1, unit:"JOB", price:1250},
+    {name:"Lay Floor Tiles (owner supply)", desc:"Supply labour, tools and material to lay floor tiles (owner supply tiles)", qty:1, unit:"Sqft", price:10},
+    {name:"Concrete Base for Kitchen Cabinet", desc:"Supply labour, tools and material to construct concrete base for kitchen cabinet (owner supply tiles)", qty:1, unit:"FT", price:50},
+    {name:"Shower Kerb", desc:"Supply labour, tools and material to construct shower kerb for bathroom", qty:1, unit:"JOB", price:250},
+    {name:"Cement Screeding", desc:"Supply labour, tools and materials to cement screed flooring", qty:1, unit:"Sqft", price:4},
+    {name:"Brick Wall (1' x 8')", desc:"Supply labour, tools and material to construct brick wall", qty:1, unit:"FT", price:350},
+    {name:"Concrete Sink Structure (3ft) c/w 2 Cabinet Doors", desc:"Supply labour, tools and material to construct bottom sink structure c/w tiling works and aluminium sliding doors", qty:1, unit:"JOB", price:1950},
+    {name:"Partition Wall 75mm", desc:"Supply and install partition wall 75mm thk", qty:1, unit:"Sqft", price:7},
+    {name:"Partition Wall 75mm with Rock Wool 80kg", desc:"Supply and install partition wall 75mm c/w 80kgs rock wool", qty:1, unit:"Sqft", price:10},
+    {name:"Door / Panel Support", desc:"Supply and install door support / panel support", qty:1, unit:"NOS", price:200},
+    {name:"False Ceiling", desc:"Supply and install false ceiling", qty:1, unit:"Sqft", price:5.20},
+    {name:"L-Box and Cove", desc:"Supply and install L-box and cove ceiling at living room", qty:1, unit:"FT", price:20},
+    {name:"L-Box Ceiling", desc:"Supply and install L-box", qty:1, unit:"FT", price:20},
+    {name:"Bathroom Ceiling (1 nos)", desc:"Supply and install bathroom ceiling for 1 bathroom", qty:1, unit:"JOB", price:600},
+    {name:"Access Panel", desc:"Supply and install access panel", qty:1, unit:"JOB", price:120},
+    {name:"Vinyl Flooring (incl. 10% wastage)", desc:"Supply and install vinyl flooring for whole unit (5mm thickness)", qty:1, unit:"Sqft", price:6.50},
+    {name:"Carpet Flooring", desc:"Supply and install carpet flooring for whole unit (6mm thickness)", qty:1, unit:"Sqft", price:4},
+    {name:"3-Room HDB Whole Unit Painting", desc:"Supply labour, tools and material to paint whole unit (Nippon Vinilex 5000 / Nippon Matex White)", qty:1, unit:"JOB", price:1500},
+    {name:"4-Room HDB Whole Unit Painting", desc:"Supply labour, tools and material to paint whole unit (Nippon Vinilex 5000 / Nippon Matex White)", qty:1, unit:"JOB", price:1800},
+    {name:"5-Room HDB Whole Unit Painting", desc:"Supply labour, tools and material to paint whole unit (Nippon Vinilex 5000 / Nippon Matex White)", qty:1, unit:"JOB", price:2200},
+    {name:"Bedroom Parquet Polishing & Varnishing", desc:"Supply labour, tools and material to polish parquet flooring for bedroom", qty:1, unit:"JOB", price:550},
+    {name:"Living Room Marble Polishing & Varnishing", desc:"Supply labour, tools and material to marble polish for living room", qty:1, unit:"JOB", price:1400},
+    {name:"Staircase Parquet Polishing", desc:"Supply labour, tools and material to polish staircase parquet flooring", qty:1, unit:"Step", price:100},
+    {name:"Glass Backing", desc:"Supply and install glass backing", qty:1, unit:"FT", price:110},
+    {name:"Mirror c/w Plywood Backing", desc:"Supply and install full height mirror c/w plywood backing", qty:1, unit:"Sqft", price:30},
+  ],
+  plumbing: [
+    {name:"Conceal Piping - 1 Bathroom", desc:"Supply labour, tools and material to hack and conceal piping for 1 bathroom", qty:1, unit:"JOB", price:900},
+    {name:"Surface Piping - 1 Bathroom", desc:"Supply labour, tools and material to install stainless steel surface piping for 1 bathroom", qty:1, unit:"JOB", price:600},
+    {name:"Bathroom Accessories Installation - 1 Bathroom", desc:"Supply labour, tools and materials to install bathroom accessories, WC, shower head for 1 bathroom (owner supply)", qty:1, unit:"JOB", price:400},
+    {name:"WC Installation", desc:"Supply labour, tools and materials to install WC (owner supply)", qty:1, unit:"JOB", price:150},
+    {name:"Shower Head / Mixer / Rain Shower Installation", desc:"Supply labour, tools and materials to install shower head / mixer / rain shower (owner supply)", qty:1, unit:"JOB", price:150},
+    {name:"Instant Heater Installation", desc:"Installation of instant heater", qty:1, unit:"JOB", price:60},
+    {name:"Storage Heater Installation (False Ceiling)", desc:"Supply labour, tools and materials to install storage heater tank (owner supply)", qty:1, unit:"JOB", price:380},
+    {name:"Storage Heater Installation (Exposed)", desc:"Supply labour, tools and materials to install storage heater tank exposed (owner supply)", qty:1, unit:"JOB", price:220},
+    {name:"Inlet/Outlet - Wash Basin", desc:"Supply labour, tools and materials to install inlet and outlet piping for wash basin", qty:1, unit:"JOB", price:250},
+    {name:"Inlet/Outlet - Kitchen Sink", desc:"Supply labour, tools and materials to install inlet and outlet piping for kitchen sink", qty:1, unit:"JOB", price:280},
+    {name:"Inlet/Outlet - Washing Machine", desc:"Supply labour, tools and materials to install inlet and outlet piping for washing machine", qty:1, unit:"JOB", price:280},
+    {name:"Inlet/Outlet - Dishwasher", desc:"Supply labour, tools and materials to install inlet and outlet piping for dishwasher", qty:1, unit:"JOB", price:280},
+    {name:"Change Main Inlet Piping", desc:"Supply labour, tools and materials to install main inlet piping", qty:1, unit:"JOB", price:900},
+    {name:"Wash Basin and Tap Installation", desc:"Supply labour and tools to install wash basin and tap", qty:1, unit:"JOB", price:150},
+    {name:"Kitchen Sink and Tap Installation", desc:"Supply labour and tools to install kitchen sink and tap", qty:1, unit:"JOB", price:180},
+    {name:"Dismantle & Install Exposed Bathroom Piping", desc:"Supply labour, tools and material to dismantle and install exposed bathroom piping", qty:1, unit:"JOB", price:600},
+  ],
+  electrical: [
+    {name:"13A Single Power Point Socket", desc:"Supply and install 13A single power point socket", qty:1, unit:"NOS", price:null},
+    {name:"13A Double Power Point Socket", desc:"Supply and install 13A double power point socket", qty:1, unit:"NOS", price:null},
+    {name:"Lighting / Fan Point c/w Switch", desc:"Supply and install lighting/fan point c/w switch", qty:1, unit:"NOS", price:null},
+    {name:"Two Way Light Switches", desc:"Supply and install two way light switches", qty:1, unit:"NOS", price:null},
+    {name:"Data Socket (Cat 6)", desc:"Supply and install data socket (Cat 6 cable)", qty:1, unit:"NOS", price:null},
+    {name:"Hood Point", desc:"Supply and install hood point", qty:1, unit:"NOS", price:null},
+    {name:"Hob Point", desc:"Supply and install hob point", qty:1, unit:"NOS", price:null},
+    {name:"Oven Point", desc:"Supply and install oven point", qty:1, unit:"NOS", price:null},
+    {name:"Heater Point + Connection", desc:"Supply and install heater point and connection of heater", qty:1, unit:"NOS", price:null},
+    {name:"15A AC Point", desc:"Supply and install 15A AC point", qty:1, unit:"NOS", price:null},
+    {name:"20A Single Phase Isolator", desc:"Supply and install 20A single phase isolator", qty:1, unit:"NOS", price:null},
+    {name:"Installation of Lighting", desc:"Installation of lighting", qty:1, unit:"NOS", price:null},
+    {name:"Installation of Track Lighting", desc:"Installation of track lighting", qty:1, unit:"NOS", price:null},
+    {name:"Installation of Pendant Light", desc:"Installation of pendant light fitting", qty:1, unit:"NOS", price:null},
+    {name:"Installation of Wall Fan", desc:"Installation of wall fan", qty:1, unit:"NOS", price:null},
+    {name:"Installation of Ceiling Fan", desc:"Installation of ceiling fan", qty:1, unit:"NOS", price:null},
+    {name:"LED Strip c/w Driver", desc:"Supply and install LED strip c/w driver", qty:1, unit:"NOS", price:null},
+    {name:"Outgoing Point to LED Strip", desc:"Supply and install outgoing point to LED strip", qty:1, unit:"NOS", price:null},
+    {name:"Door Bell", desc:"Install door bell", qty:1, unit:"NOS", price:null},
+    {name:"Conceal Work c/w Plastering (per point)", desc:"Conceal work c/w plastering (per point)", qty:1, unit:"NOS", price:null},
+    {name:"Replace 13A Double Power Point Socket", desc:"Supply and replace 13A double power point socket", qty:1, unit:"NOS", price:null},
+    {name:"Replace 13A Single Power Point Socket", desc:"Supply and replace 13A single power point socket", qty:1, unit:"NOS", price:null},
+    {name:"Replace 15A Aircon Socket", desc:"Supply and replace 15A aircon socket", qty:1, unit:"NOS", price:null},
+    {name:"Replace 20A Heater Switch", desc:"Supply and replace 20A heater switch", qty:1, unit:"NOS", price:null},
+    {name:"Replace 20A Ceiling Rose", desc:"Supply and replace 20A ceiling rose", qty:1, unit:"NOS", price:null},
+    {name:"Replace One Gang Switch", desc:"Supply and replace one gang switch", qty:1, unit:"NOS", price:null},
+    {name:"Replace Two Gang Switch", desc:"Supply and replace two gang switch", qty:1, unit:"NOS", price:null},
+    {name:"Replace Three Gang Switch", desc:"Supply and replace three gang switch", qty:1, unit:"NOS", price:null},
+    {name:"Data Socket (Single Output)", desc:"Supply and replace data socket (single output)", qty:1, unit:"NOS", price:null},
+    {name:"Transportation (work < $1000)", desc:"Transportation for work less than $1000", qty:1, unit:"JOB", price:null},
+    {name:"DB Box", desc:"Supply and install DB box", qty:1, unit:"JOB", price:null},
+    {name:"Splash Cover (Single)", desc:"Supply and install splash cover (single)", qty:1, unit:"NOS", price:null},
+    {name:"Splash Cover (Double)", desc:"Supply and install splash cover (double)", qty:1, unit:"NOS", price:null},
+    {name:"Blank Faceplate (Single)", desc:"Supply and install blank faceplate (single)", qty:1, unit:"NOS", price:null},
+    {name:"Blank Faceplate (Double)", desc:"Supply and install blank faceplate (double)", qty:1, unit:"NOS", price:null},
+    {name:"Ceiling Cove Lighting (per length)", desc:"Installation of ceiling cove lighting (per length)", qty:1, unit:"NOS", price:null},
+    {name:"Dismantle Socket/Switch c/w Plastering", desc:"Dismantle socket/switch c/w plastering works", qty:1, unit:"NOS", price:null},
+    {name:"Initial Troubleshooting + Transportation", desc:"Initial troubleshooting works and transportation", qty:1, unit:"JOB", price:null},
+    {name:"Data Socket (Cat 6A)", desc:"Supply and install data socket (Cat 6A cable)", qty:1, unit:"NOS", price:null},
+    {name:"Neutral Cable", desc:"Supply and install neutral cable", qty:1, unit:"NOS", price:null},
+  ],
+  other: [
+    {name:"Cleaning & Protection", desc:"Supply and install protection covers and clearing of rubbish. General cleaning and washing after renovation works. Haulage of materials to site", qty:1, unit:"JOB", price:150},
+    {name:"Dish Rack", desc:"Supply and install stainless steel dish rack", qty:1, unit:"NOS", price:150},
+    {name:"Slide & Swing Door - Toilet", desc:"Supply and install slide and swing doors for toilet", qty:1, unit:"NOS", price:580},
+    {name:"Shower Screen", desc:"Supply and install shower screen at bathroom", qty:1, unit:"NOS", price:700},
+    {name:"Sliding Window", desc:"Supply and install sliding windows", qty:1, unit:"Sqft", price:30},
+    {name:"Casement Window", desc:"Supply and install casement windows", qty:1, unit:"Sqft", price:30},
+    {name:"Window Grille (Aluminium)", desc:"Supply and install aluminium window grille", qty:1, unit:"Sqft", price:15},
+    {name:"Invisible Window Grille (SS)", desc:"Supply and install stainless steel invisible window grille", qty:1, unit:"Sqft", price:36},
+    {name:"Glass Swing Door", desc:"Supply and install glass swing door", qty:1, unit:"NOS", price:1200},
+    {name:"Glass Sliding Door", desc:"Supply and install glass sliding door", qty:1, unit:"NOS", price:1500},
+    {name:"Acrylic Signage Panel", desc:"Supply and install acrylic signage panel", qty:1, unit:"NOS", price:600},
+    {name:"Portable Scaffolding", desc:"Supply and install portable scaffolding", qty:1, unit:"JOB", price:450},
+    {name:"Scissor Lift (6m height)", desc:"Supply and install scissor lift", qty:1, unit:"JOB", price:950},
+    {name:"Workstation, Mobile Pedestal & Chairs", desc:"Supply and install workstation, mobile pedestal and chairs", qty:1, unit:"NOS", price:950},
+    {name:"Folding Windows", desc:"Supply and install folding windows", qty:1, unit:"FT", price:45},
+    {name:"Compressor Brackets", desc:"Supply and install compressor brackets", qty:1, unit:"NOS", price:null},
+    {name:"AC System 1 - 9K BTU (Mitsubishi Starmex)", desc:"Supply and install AC system 1, Mitsubishi Starmex, 9K BTU", qty:1, unit:"JOB", price:1800},
+    {name:"AC System 1 - 12K BTU (Mitsubishi Starmex)", desc:"Supply and install AC system 1, Mitsubishi Starmex, 12K BTU", qty:1, unit:"JOB", price:null},
+    {name:"AC System 1 - 18K BTU (Mitsubishi Starmex)", desc:"Supply and install AC system 1, Mitsubishi Starmex, 18K BTU", qty:1, unit:"JOB", price:null},
+    {name:"AC System 2 - 9K/9K (Mitsubishi Starmex)", desc:"Supply and install AC system 2, Mitsubishi Starmex - 9K/9K", qty:1, unit:"JOB", price:3200},
+    {name:"AC System 2 - 9K/12K (Mitsubishi Starmex)", desc:"Supply and install AC system 2, Mitsubishi Starmex - 9K/12K", qty:1, unit:"JOB", price:null},
+    {name:"AC System 2 - 12K/12K (Mitsubishi Starmex)", desc:"Supply and install AC system 2, Mitsubishi Starmex - 12K/12K", qty:1, unit:"JOB", price:null},
+    {name:"AC System 2 - 12K/18K (Mitsubishi Starmex)", desc:"Supply and install AC system 2, Mitsubishi Starmex - 12K/18K", qty:1, unit:"JOB", price:null},
+    {name:"AC System 2 - 18K/18K (Mitsubishi Starmex)", desc:"Supply and install AC system 2, Mitsubishi Starmex - 18K/18K", qty:1, unit:"JOB", price:null},
+    {name:"AC System 3 - 9K/9K/9K (Mitsubishi Starmex)", desc:"Supply and install AC system 3, Mitsubishi Starmex - 9K/9K/9K", qty:1, unit:"JOB", price:null},
+    {name:"AC System 3 - 9K/12K/12K (Mitsubishi Starmex)", desc:"Supply and install AC system 3, Mitsubishi Starmex - 9K/12K/12K", qty:1, unit:"JOB", price:null},
+    {name:"AC System 3 - 9K/12K/18K (Mitsubishi Starmex)", desc:"Supply and install AC system 3, Mitsubishi Starmex - 9K/12K/18K", qty:1, unit:"JOB", price:null},
+    {name:"AC System 3 - 12K/12K/12K (Mitsubishi Starmex)", desc:"Supply and install AC system 3, Mitsubishi Starmex - 12K/12K/12K", qty:1, unit:"JOB", price:null},
+    {name:"AC System 3 - 12K/12K/18K (Mitsubishi Starmex)", desc:"Supply and install AC system 3, Mitsubishi Starmex - 12K/12K/18K", qty:1, unit:"JOB", price:null},
+    {name:"AC System 3 - 12K/18K/18K (Mitsubishi Starmex)", desc:"Supply and install AC system 3, Mitsubishi Starmex - 12K/18K/18K", qty:1, unit:"JOB", price:null},
+    {name:"AC System 3 - 18K/18K/18K (Mitsubishi Starmex)", desc:"Supply and install AC system 3, Mitsubishi Starmex - 18K/18K/18K", qty:1, unit:"JOB", price:null},
+    {name:"AC System 4 - 9K/9K/9K/9K (Mitsubishi Starmex)", desc:"Supply and install AC system 4, Mitsubishi Starmex - 9K/9K/9K/9K", qty:1, unit:"JOB", price:null},
+    {name:"AC System 4 - 9K/9K/12K/12K (Mitsubishi Starmex)", desc:"Supply and install AC system 4, Mitsubishi Starmex - 9K/9K/12K/12K", qty:1, unit:"JOB", price:null},
+    {name:"AC System 4 - 9K/9K/12K/18K (Mitsubishi Starmex)", desc:"Supply and install AC system 4, Mitsubishi Starmex - 9K/9K/12K/18K", qty:1, unit:"JOB", price:5600},
+    {name:"AC Ceiling Cassette 24K BTU (Mitsubishi Starmex)", desc:"Supply and install AC ceiling cassette, Mitsubishi Starmex - 24K BTU", qty:1, unit:"JOB", price:4200},
+    {name:"Hood and Hob Installation", desc:"Installation of hood and hob", qty:1, unit:"JOB", price:250},
+    {name:"Ventilation Fan c/w Glass", desc:"Supply and install ventilation fan c/w glass", qty:1, unit:"JOB", price:450},
+    {name:"Chemical Wash (Toilet)", desc:"Supply labour, tools, and materials to carry out chemical washing for the whole toilet", qty:1, unit:"JOB", price:350},
+  ]
+};
+
+const CAT_META = {
+  hacking:   {label:"Hacking",   icon:"🔨", color:"#f09040"},
+  carpentry: {label:"Carpentry", icon:"🪵", color:"#40d090"},
+  masonry:   {label:"Masonry",   icon:"🧱", color:"#6080f0"},
+  plumbing:  {label:"Plumbing",  icon:"🔧", color:"#40b0f0"},
+  electrical:{label:"Electrical",icon:"⚡", color:"#f0e040"},
+  other:     {label:"Other",     icon:"🛠️", color:"#d060d0"},
+};
+
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+let state = {
+  client:'', site:'', ref:'', date: new Date().toISOString().split('T')[0],
+  items:[], remark:'',
+  selectedCat: null,
+  photoTarget: null // item id for photo add
+};
+let savedQuotes = JSON.parse(localStorage.getItem('qq_saved') || '[]');
+let currentSaveId = null;
+let deferredInstall = null;
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+window.addEventListener('load', () => {
+  document.getElementById('f-date').value = state.date;
+  renderCatCounts();
+  setupPWA();
+});
+
+function setupPWA() {
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredInstall = e;
+    const banner = document.getElementById('install-banner');
+    const btn = document.getElementById('install-btn');
+    banner.classList.add('show');
+    btn.style.display = 'flex';
+    document.getElementById('install-msg').textContent = 'Install as an app on your home screen for offline use!';
+  });
+  // iOS detection
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+  if (isIOS && !isStandalone) {
+    document.getElementById('install-banner').classList.add('show');
+  }
+}
+
+function triggerInstall() {
+  if (deferredInstall) {
+    deferredInstall.prompt();
+    deferredInstall.userChoice.then(() => {
+      deferredInstall = null;
+      document.getElementById('install-banner').classList.remove('show');
+    });
+  }
+}
+
+// ─────────────────────────────────────────────
+// VIEWS
+// ─────────────────────────────────────────────
+function showView(v) {
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.getElementById('nav-'+v).classList.add('active');
+  if (v === 'export') buildExport();
+  if (v === 'saved') renderSaved();
+  window.scrollTo(0,0);
+  document.getElementById('content').scrollTop = 0;
+}
+
+// ─────────────────────────────────────────────
+// CATEGORY
+// ─────────────────────────────────────────────
+function selectCat(cat) {
+  state.selectedCat = cat;
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('cat-'+cat).classList.add('active');
+  const meta = CAT_META[cat];
+  document.getElementById('preset-hd').textContent = meta.icon + ' ' + meta.label + ' Items';
+  renderPresets(cat);
+  document.getElementById('preset-card').style.display = 'block';
+  setTimeout(() => document.getElementById('preset-card').scrollIntoView({behavior:'smooth', block:'start'}), 80);
+}
+
+function renderPresets(cat) {
+  const list = document.getElementById('preset-list');
+  const items = PRESETS[cat] || [];
+  list.innerHTML = items.map((it, i) => `
+    <div class="preset-item" onclick="addPreset('${cat}',${i})">
+      <div class="pi-info">
+        <div class="pi-name">${it.name}</div>
+        <div class="pi-unit">${it.unit}</div>
+      </div>
+      ${it.price !== null ? `<div class="pi-price">$${it.price.toLocaleString()}</div>` : '<div class="pi-price" style="color:var(--muted)">TBC</div>'}
+      <div class="pi-add-btn">+</div>
+    </div>
+  `).join('');
+}
+
+function renderCatCounts() {
+  const cats = Object.keys(CAT_META);
+  cats.forEach(cat => {
+    const count = state.items.filter(it => it.cat === cat).length;
+    document.getElementById('cc-'+cat).textContent = count + ' item' + (count !== 1 ? 's' : '');
+  });
+}
+
+// ─────────────────────────────────────────────
+// ADD ITEMS
+// ─────────────────────────────────────────────
+function addPreset(cat, idx) {
+  const p = PRESETS[cat][idx];
+  const item = {
+    id: Date.now() + Math.random(),
+    cat,
+    name: p.name,
+    desc: p.desc,
+    qty: p.qty,
+    unit: p.unit,
+    price: p.price,
+    remark: '',
+    photos: [],
+    expanded: false
+  };
+  state.items.push(item);
+  renderItems();
+  renderCatCounts();
+  showToast('✓ ' + p.name + ' added');
+}
+
+function addCustomItem() {
+  const desc = document.getElementById('cf-desc').value.trim();
+  if (!desc) { showToast('⚠ Enter item description'); return; }
+  const cat = state.selectedCat || 'other';
+  const item = {
+    id: Date.now() + Math.random(),
+    cat,
+    name: desc.length > 40 ? desc.substring(0,40)+'…' : desc,
+    desc,
+    qty: parseFloat(document.getElementById('cf-qty').value) || 1,
+    unit: document.getElementById('cf-unit').value,
+    price: parseFloat(document.getElementById('cf-price').value) || null,
+    remark: document.getElementById('cf-remark').value.trim(),
+    photos: [],
+    expanded: true
+  };
+  state.items.push(item);
+  document.getElementById('cf-desc').value = '';
+  document.getElementById('cf-qty').value = '1';
+  document.getElementById('cf-price').value = '';
+  document.getElementById('cf-remark').value = '';
+  renderItems();
+  renderCatCounts();
+  showToast('✓ Custom item added');
+}
+
+// ─────────────────────────────────────────────
+// RENDER ITEMS
+// ─────────────────────────────────────────────
+function renderItems() {
+  const list = document.getElementById('qi-list');
+  if (state.items.length === 0) {
+    document.getElementById('items-section').style.display = 'none';
+    return;
+  }
+  document.getElementById('items-section').style.display = 'block';
+  document.getElementById('items-count-label').textContent = `Quote Items (${state.items.length})`;
+
+  list.innerHTML = state.items.map((it, idx) => {
+    const subtotal = (it.qty && it.price) ? (it.qty * it.price) : null;
+    const meta = CAT_META[it.cat];
+    return `
+    <div class="qi${it.remark ? ' has-remark':''}" id="qi-${it.id}">
+      <div class="qi-top">
+        <span class="qi-badge badge-${it.cat}">${meta.icon} ${meta.label}</span>
+        <div class="qi-desc-text">${it.desc}</div>
+        <button class="qi-del" onclick="deleteItem(${it.id})">✕</button>
+      </div>
+      <div class="qi-fields">
+        <div class="qi-field"><label>Qty</label><input type="number" value="${it.qty}" min="0" step="any" onchange="updateItem(${it.id},'qty',this.value)" style="text-align:center"/></div>
+        <div class="qi-field"><label>Unit</label>
+          <select onchange="updateItem(${it.id},'unit',this.value)">
+            ${['NOS','JOB','FT','m²','Sqft','m','m³','Set','Lot','Day','Hr','Kg','Litre','Step'].map(u=>`<option value="${u}"${u===it.unit?' selected':''}>${u}</option>`).join('')}
+          </select>
+        </div>
+        <div class="qi-field"><label>Unit $ </label><input type="number" value="${it.price||''}" placeholder="TBC" min="0" step="0.01" onchange="updateItem(${it.id},'price',this.value)" style="text-align:right"/></div>
+        <div class="qi-field"><label>Subtotal</label><div style="font-family:var(--mono);font-size:13px;font-weight:700;color:var(--acc);padding:8px 4px;text-align:right">${subtotal !== null ? '$'+subtotal.toLocaleString('en-SG',{minimumFractionDigits:2,maximumFractionDigits:2}) : '-'}</div></div>
+      </div>
+      <div class="qi-desc-edit"><label>Description (editable)</label><textarea onchange="updateItem(${it.id},'desc',this.value)">${it.desc}</textarea></div>
+      <div class="qi-remark-row">
+        <div style="flex:1"><label>Remark</label><textarea placeholder="Note for this item..." onchange="updateItem(${it.id},'remark',this.value)">${it.remark}</textarea></div>
+        <div style="flex-shrink:0;padding-top:20px"><button class="btn btn-outline btn-sm" onclick="triggerPhoto(${it.id})">📷</button></div>
+      </div>
+      ${it.photos.length > 0 ? `
+      <div class="qi-photos-row">
+        ${it.photos.map((p,pi) => `<img class="qi-photo-thumb" src="${p}" onclick="openPhotoModal('${p}')" />`).join('')}
+        <div class="qi-photo-add" onclick="triggerPhoto(${it.id})">+📷</div>
+      </div>` : ''}
+    </div>`;
+  }).join('');
+
+  updateTotals();
+  updateTopRef();
+}
+
+function updateItem(id, field, value) {
+  const it = state.items.find(i => i.id === id);
+  if (!it) return;
+  if (field === 'qty' || field === 'price') {
+    it[field] = parseFloat(value) || (field === 'qty' ? 1 : null);
+  } else {
+    it[field] = value;
+  }
+  // Update subtotal display inline
+  const el = document.getElementById('qi-'+id);
+  if (el && (field === 'qty' || field === 'price')) {
+    const subtotal = (it.qty && it.price) ? (it.qty * it.price) : null;
+    const stEl = el.querySelectorAll('.qi-field')[3]?.querySelector('div');
+    if (stEl) stEl.textContent = subtotal !== null ? '$'+subtotal.toLocaleString('en-SG',{minimumFractionDigits:2,maximumFractionDigits:2}) : '-';
+  }
+  if (field === 'remark' && value.trim()) {
+    document.getElementById('qi-'+id)?.classList.add('has-remark');
+  }
+  updateTotals();
+}
+
+function deleteItem(id) {
+  state.items = state.items.filter(i => i.id !== id);
+  renderItems();
+  renderCatCounts();
+  showToast('Item removed');
+}
+
+function updateTotals() {
+  const cats = Object.keys(CAT_META);
+  let grand = 0;
+  let summaryHTML = '';
+  cats.forEach(cat => {
+    const catItems = state.items.filter(i => i.cat === cat);
+    if (!catItems.length) return;
+    const catTotal = catItems.reduce((s,i) => s + (i.qty && i.price ? i.qty*i.price : 0), 0);
+    grand += catTotal;
+    const meta = CAT_META[cat];
+    summaryHTML += `<div class="tot-row"><span class="tot-label">${meta.icon} ${meta.label} (${catItems.length})</span><span class="tot-val">${catTotal > 0 ? '$'+catTotal.toLocaleString('en-SG',{minimumFractionDigits:2,maximumFractionDigits:2}) : 'TBC'}</span></div>`;
+  });
+  document.getElementById('cat-summary').innerHTML = summaryHTML;
+  document.getElementById('grand-total-build').textContent = grand > 0 ? '$'+grand.toLocaleString('en-SG',{minimumFractionDigits:2,maximumFractionDigits:2}) : 'TBC';
+}
+
+function updateTopRef() {
+  const client = document.getElementById('f-client').value.trim();
+  const ref = document.getElementById('f-ref').value.trim();
+  let txt = client || 'New Quote';
+  if (ref) txt += ' · ' + ref;
+  document.getElementById('tb-ref').textContent = txt;
+}
+document.addEventListener('input', e => {
+  if (['f-client','f-ref','f-site','f-date'].includes(e.target.id)) updateTopRef();
+});
+
+// ─────────────────────────────────────────────
+// PHOTOS
+// ─────────────────────────────────────────────
+function triggerPhoto(itemId) {
+  state.photoTarget = itemId;
+  document.getElementById('file-input').click();
+}
+
+function handlePhotoCapture(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const it = state.items.find(i => i.id === state.photoTarget);
+    if (it) {
+      it.photos.push(ev.target.result);
+      renderItems();
+      showToast('📷 Photo added');
+    }
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+}
+
+function openPhotoModal(src) {
+  document.getElementById('photo-modal-img').src = src;
+  document.getElementById('photo-modal').classList.add('show');
+}
+function closePhotoModal() {
+  document.getElementById('photo-modal').classList.remove('show');
+}
+
+// ─────────────────────────────────────────────
+// EXPORT / COPY
+// ─────────────────────────────────────────────
+function buildExport() {
+  const client = document.getElementById('f-client').value.trim() || '—';
+  const site = document.getElementById('f-site').value.trim() || '—';
+  const ref = document.getElementById('f-ref').value.trim() || '—';
+  const date = document.getElementById('f-date').value || '—';
+  const remark = document.getElementById('f-remark').value.trim();
+
+  if (state.items.length === 0) {
+    document.getElementById('copy-box').textContent = 'No items added yet. Go to Build tab to add items.';
+    return;
+  }
+
+  let lines = [];
+  lines.push('========================================');
+  lines.push('         PRELIMINARY QUOTATION');
+  lines.push('========================================');
+  lines.push(`Client   : ${client}`);
+  lines.push(`Site     : ${site}`);
+  lines.push(`Ref No.  : ${ref}`);
+  lines.push(`Date     : ${date}`);
+  lines.push('');
+
+  const cats = Object.keys(CAT_META);
+  let sectionNo = 1;
+  let grandTotal = 0;
+  let hasTBC = false;
+
+  cats.forEach(cat => {
+    const catItems = state.items.filter(i => i.cat === cat);
+    if (!catItems.length) return;
+    const meta = CAT_META[cat];
+    lines.push('----------------------------------------');
+    lines.push(`${sectionNo}. ${meta.label.toUpperCase()}`);
+    lines.push('----------------------------------------');
+    catItems.forEach((it, idx) => {
+      const subtotal = (it.qty && it.price) ? it.qty * it.price : null;
+      if (subtotal !== null) grandTotal += subtotal;
+      else hasTBC = true;
+      const priceStr = it.price !== null ? `$${it.price}` : 'TBC';
+      const subStr = subtotal !== null ? `$${subtotal.toLocaleString('en-SG',{minimumFractionDigits:2,maximumFractionDigits:2})}` : 'TBC';
+      lines.push(`${sectionNo}.${idx+1}  ${it.desc}`);
+      lines.push(`      ${it.qty} ${it.unit}  @  ${priceStr}  =  ${subStr}`);
+      if (it.remark) lines.push(`      * ${it.remark}`);
+      lines.push('');
+    });
+    const catTotal = catItems.reduce((s,i) => s+(i.qty&&i.price?i.qty*i.price:0),0);
+    lines.push(`      ${meta.label} Subtotal: $${catTotal.toLocaleString('en-SG',{minimumFractionDigits:2,maximumFractionDigits:2})}${catItems.some(i=>!i.price)?' + TBC':''}`);
+    lines.push('');
+    sectionNo++;
+  });
+
+  lines.push('========================================');
+  lines.push(`TOTAL: $${grandTotal.toLocaleString('en-SG',{minimumFractionDigits:2,maximumFractionDigits:2})}${hasTBC?' + TBC items':''}`);
+  lines.push('========================================');
+  if (remark) {
+    lines.push('');
+    lines.push('REMARKS / CONDITIONS:');
+    lines.push(remark);
+  }
+  lines.push('');
+  lines.push(`Prepared on: ${new Date().toLocaleDateString('en-SG')}`);
+  lines.push('(Scratch Quote - Subject to Final Confirmation)');
+
+  const text = lines.join('\n');
+  document.getElementById('copy-box').textContent = text;
+
+  // Photos
+  const allPhotos = state.items.flatMap(i => i.photos);
+  const ep = document.getElementById('export-photos');
+  if (allPhotos.length === 0) {
+    ep.innerHTML = '<p style="font-size:12px;color:var(--muted)">No photos added yet.</p>';
+  } else {
+    ep.innerHTML = allPhotos.map(p => `<img src="${p}" onclick="openPhotoModal('${p}')" style="width:72px;height:72px;border-radius:8px;object-fit:cover;border:1px solid var(--border);cursor:pointer"/>`).join('');
+  }
+}
+
+function copyQuote() {
+  const text = document.getElementById('copy-box').textContent;
+  if (text.startsWith('No items') || text.startsWith('Generate')) {
+    buildExport();
+    return;
+  }
+  navigator.clipboard.writeText(text).then(() => {
+    showToast('📋 Copied to clipboard!');
+  }).catch(() => {
+    // fallback
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('📋 Copied!');
+  });
+}
+
+// ─────────────────────────────────────────────
+// SAVE / LOAD
+// ─────────────────────────────────────────────
+function saveQuote() {
+  const client = document.getElementById('f-client').value.trim();
+  const site = document.getElementById('f-site').value.trim();
+  const ref = document.getElementById('f-ref').value.trim();
+  const date = document.getElementById('f-date').value;
+  const remark = document.getElementById('f-remark').value.trim();
+
+  if (!client && state.items.length === 0) {
+    showToast('⚠ Add client name or items first');
+    return;
+  }
+
+  const quote = {
+    id: currentSaveId || Date.now(),
+    client: client || 'Unnamed Client',
+    site, ref, date, remark,
+    items: JSON.parse(JSON.stringify(state.items)),
+    savedAt: new Date().toISOString(),
+    total: state.items.reduce((s,i) => s+(i.qty&&i.price?i.qty*i.price:0),0)
+  };
+
+  const idx = savedQuotes.findIndex(q => q.id === quote.id);
+  if (idx >= 0) savedQuotes[idx] = quote;
+  else savedQuotes.unshift(quote);
+
+  currentSaveId = quote.id;
+  localStorage.setItem('qq_saved', JSON.stringify(savedQuotes));
+  showToast('💾 Quote saved!');
+}
+
+function loadQuote(id) {
+  const q = savedQuotes.find(q => q.id === id);
+  if (!q) return;
+  currentSaveId = q.id;
+  document.getElementById('f-client').value = q.client;
+  document.getElementById('f-site').value = q.site || '';
+  document.getElementById('f-ref').value = q.ref || '';
+  document.getElementById('f-date').value = q.date || '';
+  document.getElementById('f-remark').value = q.remark || '';
+  state.items = JSON.parse(JSON.stringify(q.items));
+  renderItems();
+  renderCatCounts();
+  updateTopRef();
+  showView('build');
+  showToast('📂 Quote loaded');
+}
+
+function deleteQuote(id) {
+  savedQuotes = savedQuotes.filter(q => q.id !== id);
+  localStorage.setItem('qq_saved', JSON.stringify(savedQuotes));
+  if (currentSaveId === id) { currentSaveId = null; }
+  renderSaved();
+  showToast('🗑 Quote deleted');
+}
+
+function newQuote() {
+  currentSaveId = null;
+  document.getElementById('f-client').value = '';
+  document.getElementById('f-site').value = '';
+  document.getElementById('f-ref').value = '';
+  document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('f-remark').value = '';
+  state.items = [];
+  state.selectedCat = null;
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('preset-card').style.display = 'none';
+  renderItems();
+  renderCatCounts();
+  updateTopRef();
+  showView('build');
+  showToast('✨ New quote started');
+}
+
+function renderSaved() {
+  const el = document.getElementById('saved-list');
+  if (savedQuotes.length === 0) {
+    el.innerHTML = `<div class="empty"><div class="ei">📂</div><p>No saved quotes yet.<br>Build a quote and tap Save.</p></div>`;
+    return;
+  }
+  el.innerHTML = savedQuotes.map(q => {
+    const d = new Date(q.savedAt).toLocaleDateString('en-SG');
+    const cats = [...new Set(q.items.map(i=>i.cat))];
+    return `
+    <div class="sq">
+      <div class="sq-hd">
+        <div class="sq-name">${q.client}</div>
+        <div class="sq-date">${d}</div>
+      </div>
+      <div class="sq-meta">${q.site || 'No site'} · ${q.items.length} items</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+        ${cats.map(c=>`<span class="sum-cat badge-${c}">${CAT_META[c].icon} ${CAT_META[c].label}</span>`).join('')}
+      </div>
+      <div class="sq-total">$${q.total.toLocaleString('en-SG',{minimumFractionDigits:2,maximumFractionDigits:2})}${q.items.some(i=>!i.price)?' + TBC':''}</div>
+      <div class="sq-actions" style="margin-top:10px">
+        <button class="btn btn-acc btn-sm" onclick="loadQuote(${q.id})">📂 Load</button>
+        <button class="btn btn-outline btn-sm" onclick="loadAndExport(${q.id})">📋 Copy</button>
+        <button class="btn btn-red btn-sm" onclick="deleteQuote(${q.id})">🗑 Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function loadAndExport(id) {
+  loadQuote(id);
+  setTimeout(() => showView('export'), 100);
+}
+
+// ─────────────────────────────────────────────
+// TOAST
+// ─────────────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ─────────────────────────────────────────────
+// SERVICE WORKER
+// ─────────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  const swCode = `
+    const CACHE='qq-v1';
+    self.addEventListener('install',e=>{self.skipWaiting()});
+    self.addEventListener('activate',e=>{self.clients.claim()});
+    self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{if(res.ok){const c=res.clone();caches.open(CACHE).then(cache=>cache.put(e.request,c))}return res})))});
+  `;
+  const blob = new Blob([swCode], {type:'application/javascript'});
+  const swUrl = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(swUrl).catch(()=>{});
+}
+</script>
+</body>
+</html>
